@@ -3,29 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b1836" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Valt" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./DF8A74DD-62E1-4969-81AE-7F1D7E32887B.jpeg" />
   <title>Valt — Expense Tracker</title>
   <style>
     :root {
       --bg-overlay: rgba(7, 15, 34, 0.78);
-      --card-bg: rgba(11, 24, 54, 0.82);
+      --card-bg: rgba(11, 24, 54, 0.84);
       --card-border: rgba(212, 175, 55, 0.34);
       --gold: #d4af37;
       --gold-soft: rgba(212, 175, 55, 0.16);
       --text: #f4f6fb;
       --muted: #b5c1d8;
-      --input-bg: rgba(6, 13, 30, 0.76);
+      --input-bg: rgba(6, 13, 30, 0.78);
       --danger: #e06c75;
     }
 
     body[data-day="1"] {
-      --bg-overlay: rgba(242, 245, 250, 0.72);
-      --card-bg: rgba(255, 255, 255, 0.88);
+      --bg-overlay: rgba(242, 245, 250, 0.74);
+      --card-bg: rgba(255, 255, 255, 0.9);
       --card-border: rgba(168, 132, 26, 0.35);
       --gold: #9e7610;
       --gold-soft: rgba(158, 118, 16, 0.14);
       --text: #0f1b33;
       --muted: #4b5b7a;
-      --input-bg: rgba(255, 255, 255, 0.95);
+      --input-bg: rgba(255, 255, 255, 0.96);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -43,6 +49,33 @@
       background-size: cover;
       background-position: center;
       background-attachment: fixed;
+    }
+
+    body[data-bg="vault"] {
+      background-image:
+        linear-gradient(var(--bg-overlay), var(--bg-overlay)),
+        url("./DF8A74DD-62E1-4969-81AE-7F1D7E32887B.jpeg");
+    }
+
+    body[data-bg="noir"] {
+      background-image:
+        linear-gradient(var(--bg-overlay), var(--bg-overlay)),
+        url("./bg-noir.jpg"),
+        radial-gradient(circle at top, #17346e, #050b18 75%);
+    }
+
+    body[data-bg="gold"] {
+      background-image:
+        linear-gradient(var(--bg-overlay), var(--bg-overlay)),
+        url("./bg-gold.jpg"),
+        radial-gradient(circle at top, #5c4512, #0b1120 75%);
+    }
+
+    body[data-bg="slate"] {
+      background-image:
+        linear-gradient(var(--bg-overlay), var(--bg-overlay)),
+        url("./bg-slate.jpg"),
+        linear-gradient(160deg, #1b263b, #0d1321);
     }
 
     .app {
@@ -71,10 +104,37 @@
     .top-actions { display: flex; gap: 8px; }
 
     .icon-btn {
-      width: 42px; height: 42px; border-radius: 14px;
+      width: 40px; height: 40px; border-radius: 13px;
       border: 1px solid var(--card-border); background: var(--gold-soft);
-      color: var(--gold); font-size: 19px; cursor: pointer;
+      color: var(--gold); font-size: 17px; cursor: pointer;
       display: grid; place-items: center; flex-shrink: 0;
+    }
+
+    .install-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--gold);
+      backdrop-filter: blur(14px);
+    }
+
+    .install-banner.show { display: flex; }
+    .install-text { font-size: 12.5px; font-weight: 700; }
+
+    .btn-gold-sm {
+      border: 0;
+      border-radius: 11px;
+      padding: 8px 12px;
+      background: linear-gradient(135deg, #e2c058, var(--gold));
+      color: #0b1428;
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .periods {
@@ -115,6 +175,22 @@
       background: linear-gradient(135deg, #e2c058, var(--gold));
       color: #0b1428; font-weight: 800; font-size: 15px; cursor: pointer;
     }
+
+    .btn-outline {
+      width: 100%; padding: 11px; border-radius: 13px;
+      border: 1px solid var(--card-border); background: var(--input-bg);
+      color: var(--text); font-weight: 700; font-size: 13.5px; cursor: pointer;
+    }
+
+    .essentials-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .cat-tile {
+      padding: 10px 8px; border-radius: 14px; border: 1px solid var(--card-border);
+      background: var(--input-bg); color: var(--text); font-size: 12.5px; font-weight: 700;
+      cursor: pointer; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .cat-tile.active { background: var(--gold); color: #0b1428; border-color: var(--gold); font-weight: 800; }
 
     .list { display: flex; flex-direction: column; gap: 8px; }
     .tx-item {
@@ -163,11 +239,47 @@
       padding: 6px 10px; border-radius: 999px;
       border: 1px solid var(--card-border); background: var(--input-bg); font-size: 12px;
     }
-    .chip-del {
-      border: 0; background: transparent; color: var(--danger);
-      font-weight: 800; cursor: pointer; padding: 0 2px; font-size: 13px;
-    }
+    .chip-del { border: 0; background: transparent; color: var(--danger); font-weight: 800; cursor: pointer; padding: 0 2px; font-size: 13px; }
     .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 14px 6px; }
+
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(5, 11, 26, 0.94);
+      backdrop-filter: blur(18px);
+    }
+
+    .lock-screen.show { display: flex; }
+
+    .lock-box {
+      width: 100%;
+      max-width: 400px;
+      padding: 24px 20px;
+      border-radius: 24px;
+      background: var(--card-bg);
+      border: 1px solid var(--gold);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lock-badge { font-size: 36px; }
+    .lock-title { font-size: 20px; font-weight: 800; color: var(--gold); }
+    .lock-sub { font-size: 13px; color: var(--muted); line-height: 1.5; }
+    .lock-stat {
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border);
+      font-size: 12.5px;
+      color: var(--text);
+    }
   </style>
 </head>
 <body>
@@ -178,10 +290,17 @@
         <span class="brand-sub" id="subtitleText"></span>
       </div>
       <div class="top-actions">
+        <button class="icon-btn" id="installTopBtn" type="button" title="Install">📲</button>
         <button class="icon-btn" id="dayNightBtn" type="button">🌙</button>
         <button class="icon-btn" id="gearBtn" type="button">⚙️</button>
+        <button class="icon-btn" id="logoutBtn" type="button" title="Sign out">🚪</button>
       </div>
     </header>
+
+    <div class="install-banner" id="installBanner">
+      <span class="install-text" id="installBannerText"></span>
+      <button class="btn-gold-sm" id="installBannerBtn" type="button"></button>
+    </div>
 
     <nav class="periods" id="periodsBar">
       <button class="period-btn active" data-period="day" type="button"></button>
@@ -197,6 +316,11 @@
         <span id="summaryCount"></span>
         <span id="summaryLocation"></span>
       </div>
+    </section>
+
+    <section class="card">
+      <label id="essentialsTitle" style="margin-bottom:8px;"></label>
+      <div class="essentials-grid" id="essentialsGrid"></div>
     </section>
 
     <section class="card">
@@ -226,6 +350,16 @@
 
   <div class="categories-bar">
     <div class="categories-scroll" id="categoriesScroll"></div>
+  </div>
+
+  <div class="lock-screen" id="lockScreen" aria-hidden="true">
+    <div class="lock-box">
+      <div class="lock-badge">🔒</div>
+      <div class="lock-title" id="lockTitle"></div>
+      <div class="lock-sub" id="lockSub"></div>
+      <div class="lock-stat" id="lockStat"></div>
+      <button class="btn-primary" id="resumeBtn" type="button"></button>
+    </div>
   </div>
 
   <div class="modal-backdrop" id="settingsModal" aria-hidden="true">
@@ -294,6 +428,17 @@
       </div>
 
       <div>
+        <label id="wallpaperLabel"></label>
+        <div class="row-inline" id="wallpaperGrid" style="flex-wrap:wrap;">
+          <button class="cat-pill" data-bg="vault" type="button">🕰️ Vault</button>
+          <button class="cat-pill" data-bg="noir" type="button">🌌 Bleu Nuit</button>
+          <button class="cat-pill" data-bg="gold" type="button">✨ Gold</button>
+          <button class="cat-pill" data-bg="slate" type="button">🪨 Slate</button>
+        </div>
+        <div class="hint" id="wallpaperHint"></div>
+      </div>
+
+      <div>
         <label for="newCatInput" id="newCatLabel"></label>
         <div class="row-inline">
           <input id="newCatInput" type="text" maxlength="32" />
@@ -302,99 +447,113 @@
         <div class="hint" id="multiCatHint"></div>
         <div class="chip-list" id="catChips"></div>
       </div>
+
+      <button class="btn-outline" id="modalLogoutBtn" type="button"></button>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "valt_state_v2";
-
-    const CORE_CATS = ["food", "transport", "transfers", "bills", "doctor", "rent", "shopping"];
+    const STORAGE_KEY = "valt_state_v3";
+    const CORE_CATS = ["transport", "restaurants", "shopping", "medical", "bills", "transfers", "loan", "fuel", "rent"];
 
     const CORE_LABELS = {
       ar: {
-        food: "🍽️ الأكل",
-        transport: "🚕 مواصلات",
-        transfers: "🏦 تحويلات بنكية",
-        bills: "🧾 فواتير",
-        doctor: "🩺 طبيب",
-        rent: "🏠 إيجار",
-        shopping: "🛍️ تسوق"
+        transport: "🚕 مواصلات", restaurants: "🍽️ مطاعم", shopping: "🛍️ تسوق",
+        medical: "🩺 علاج", bills: "🧾 فواتير", transfers: "🏦 تحويلات بنكية",
+        loan: "🤝 سلفة", fuel: "⛽ بترول", rent: "🏠 إيجار"
       },
       fr: {
-        food: "🍽️ Alimentation",
-        transport: "🚕 Transport",
-        transfers: "🏦 Virements",
-        bills: "🧾 Factures",
-        doctor: "🩺 Médecin",
-        rent: "🏠 Loyer",
-        shopping: "🛍️ Shopping"
+        transport: "🚕 Transport", restaurants: "🍽️ Restaurants", shopping: "🛍️ Shopping",
+        medical: "🩺 Santé", bills: "🧾 Factures", transfers: "🏦 Virements",
+        loan: "🤝 Avance", fuel: "⛽ Carburant", rent: "🏠 Loyer"
       },
       en: {
-        food: "🍽️ Food",
-        transport: "🚕 Transport",
-        transfers: "🏦 Bank transfers",
-        bills: "🧾 Bills",
-        doctor: "🩺 Doctor",
-        rent: "🏠 Rent",
-        shopping: "🛍️ Shopping"
+        transport: "🚕 Transport", restaurants: "🍽️ Restaurants", shopping: "🛍️ Shopping",
+        medical: "🩺 Medical", bills: "🧾 Bills", transfers: "🏦 Transfers",
+        loan: "🤝 Loan", fuel: "⛽ Fuel", rent: "🏠 Rent"
       }
     };
 
     const LEGACY_MAP = {
-      "طعام": "food",
-      "مواصلات": "transport",
-      "تحويلات بنكية": "transfers",
-      "فواتير": "bills",
-      "طبيب": "doctor",
-      "إيجار": "rent",
-      "ايجار": "rent",
-      "تسوق": "shopping",
-      "ترفيه": "shopping",
-      "أخرى": "shopping"
+      "طعام": "restaurants", "الأكل": "restaurants", "مطاعم": "restaurants",
+      "مواصلات": "transport", "تحويلات بنكية": "transfers", "فواتير": "bills",
+      "طبيب": "medical", "علاج": "medical", "إيجار": "rent", "ايجار": "rent",
+      "تسوق": "shopping", "ترفيه": "shopping", "أخرى": "shopping",
+      "سلفة": "loan", "بترول": "fuel", "وقود": "fuel"
     };
 
     const I18N = {
       ar: {
-        subtitle: "الأساسيات اليومية • بدون تسجيل دخول",
+        subtitle: "تطبيق مثبت • بدون تسجيل دخول",
+        essentialsTitle: "الاحتياجات الأساسية (3 في كل سطر)",
         day: "اليوم", week: "الأسبوع", month: "الشهر", year: "السنة",
         summaryPrefix: "ملخص", count: (n) => `${n} عملية`,
         amount: "المبلغ", category: "الخانة", note: "ملاحظة (اختياري)",
-        notePlaceholder: "مثال: قهوة، تحويل، كراء...", add: "إضافة مصروف",
+        notePlaceholder: "مثال: تحويل، وقود، كراء...", add: "إضافة مصروف",
         empty: "لا توجد مصاريف في هذه الفترة.", settings: "الإعدادات",
         country: "البلد", countryHint: "بمجرد اختيار البلد تتغير العملة تلقائياً.",
-        lang: "اللغة", currency: "العملة",
-        newCat: "الأساسيات اليومية + إضافة خانات كثيرة",
-        newCatPlaceholder: "مثال: 💊 صيدلية أو سفر...",
+        lang: "اللغة", currency: "العملة", wallpaper: "الخلفية",
+        wallpaperHint: "ارفع bg-noir.jpg و bg-gold.jpg و bg-slate.jpg بجانب index.html لتفعيل الصور.",
+        newCat: "إضافة خانات إضافية كثيرة",
+        newCatPlaceholder: "مثال: 💊 صيدلية, ✈️ سفر...",
         multiCatHint: (n) => `مسموح إضافة خانات كثيرة بلا حدود (المجموع الحالي: ${n}).`,
-        allCat: "الكل"
+        allCat: "الكل",
+        installBanner: "ثبّت Valt كتطبيق على هاتفك بنقرة واحدة",
+        installBtn: "تثبيت",
+        iosGuide: "في iPhone/Safari: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».",
+        logout: "تسجيل الخروج وحفظ البيانات",
+        lockTitle: "تم تسجيل الخروج وحفظ كل شيء",
+        lockSub: "مصاريفك وإعداداتك محفوظة محلياً على هذا الهاتف بدون فقدان.",
+        lockStat: (n, c) => `المحفوظ: ${n} عملية • العملة: ${c}`,
+        resumeBtn: "دخول / استئناف"
       },
       fr: {
-        subtitle: "Essentiels quotidiens • Sans connexion",
+        subtitle: "App installable • Sans connexion",
+        essentialsTitle: "Essentiels (3 par ligne)",
         day: "Jour", week: "Semaine", month: "Mois", year: "Année",
         summaryPrefix: "Résumé", count: (n) => `${n} opération(s)`,
         amount: "Montant", category: "Catégorie", note: "Note (optionnel)",
-        notePlaceholder: "Ex. café, virement, loyer...", add: "Ajouter",
+        notePlaceholder: "Ex. virement, carburant, loyer...", add: "Ajouter",
         empty: "Aucune dépense sur cette période.", settings: "Paramètres",
         country: "Pays", countryHint: "La devise change automatiquement dès le choix du pays.",
-        lang: "Langue", currency: "Devise",
-        newCat: "Essentiels + ajouter plusieurs catégories",
-        newCatPlaceholder: "Ex. 💊 Pharmacie ou voyage...",
+        lang: "Langue", currency: "Devise", wallpaper: "Arrière-plan",
+        wallpaperHint: "Ajoutez bg-noir.jpg, bg-gold.jpg et bg-slate.jpg à côté de index.html.",
+        newCat: "Ajouter plusieurs catégories supplémentaires",
+        newCatPlaceholder: "Ex. 💊 Pharmacie, ✈️ Voyage...",
         multiCatHint: (n) => `Ajout illimité de catégories activé (Total actuel : ${n}).`,
-        allCat: "Tout"
+        allCat: "Tout",
+        installBanner: "Installer Valt sur l'écran d'accueil",
+        installBtn: "Installer",
+        iosGuide: "Sur iPhone/Safari : Partager → « Sur l'écran d'accueil ».",
+        logout: "Déconnexion et sauvegarde",
+        lockTitle: "Déconnecté • Tout est sauvegardé",
+        lockSub: "Vos dépenses et réglages restent enregistrés localement.",
+        lockStat: (n, c) => `Sauvegardé : ${n} opération(s) • Devise : ${c}`,
+        resumeBtn: "Reprendre"
       },
       en: {
-        subtitle: "Daily essentials • No login",
+        subtitle: "Installable app • No login",
+        essentialsTitle: "Core essentials (3 per row)",
         day: "Day", week: "Week", month: "Month", year: "Year",
         summaryPrefix: "Summary", count: (n) => `${n} item(s)`,
         amount: "Amount", category: "Category", note: "Note (optional)",
-        notePlaceholder: "e.g. coffee, transfer, rent...", add: "Add expense",
+        notePlaceholder: "e.g. transfer, fuel, rent...", add: "Add expense",
         empty: "No expenses in this period.", settings: "Settings",
         country: "Country", countryHint: "Currency updates immediately when you pick a country.",
-        lang: "Language", currency: "Currency",
-        newCat: "Daily essentials + add many categories",
-        newCatPlaceholder: "e.g. 💊 Pharmacy or travel...",
+        lang: "Language", currency: "Currency", wallpaper: "Wallpaper",
+        wallpaperHint: "Upload bg-noir.jpg, bg-gold.jpg, and bg-slate.jpg next to index.html.",
+        newCat: "Add many extra categories",
+        newCatPlaceholder: "e.g. 💊 Pharmacy, ✈️ Travel...",
         multiCatHint: (n) => `Unlimited custom categories enabled (Current total: ${n}).`,
-        allCat: "All"
+        allCat: "All",
+        installBanner: "Install Valt on your phone home screen",
+        installBtn: "Install",
+        iosGuide: "On iPhone/Safari: Share → « Add to Home Screen ».",
+        logout: "Sign out & save all",
+        lockTitle: "Signed out & all saved",
+        lockSub: "Your expenses and preferences remain safely stored on this device.",
+        lockStat: (n, c) => `Saved: ${n} item(s) • Currency: ${c}`,
+        resumeBtn: "Continue"
       }
     };
 
@@ -410,64 +569,50 @@
 
     function createDefaultState() {
       return {
-        lang: "ar",
-        country: "QA",
-        currency: "QAR",
-        dayMode: false,
-        period: "day",
-        filterCat: "__ALL__",
-        categories: CORE_CATS.slice(),
-        expenses: []
+        lang: "ar", country: "QA", currency: "QAR", bg: "vault",
+        dayMode: false, period: "day", filterCat: "__ALL__",
+        locked: false, categories: CORE_CATS.slice(), expenses: []
       };
     }
 
     function normalizeCatKey(cat) {
       if (CORE_CATS.indexOf(cat) >= 0) return cat;
-      if (LEGACY_MAP[cat]) return LEGACY_MAP[cat];
-      return cat;
+      return LEGACY_MAP[cat] || cat;
     }
 
     function formatCategory(cat, lang) {
       const key = normalizeCatKey(cat);
       const dict = CORE_LABELS[lang] || CORE_LABELS.ar;
       if (dict[key]) return dict[key];
-      const hasEmoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(cat);
-      return hasEmoji ? cat : `🏷️ ${cat}`;
+      return /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(cat) ? cat : `🏷️ ${cat}`;
     }
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("valt_state_v1");
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("valt_state_v2") || localStorage.getItem("valt_state_v1");
         const base = createDefaultState();
         if (!raw) return base;
         const parsed = JSON.parse(raw);
         const rawCats = Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : base.categories;
-        const mergedCats = [];
-        CORE_CATS.forEach((k) => mergedCats.push(k));
+        const mergedCats = CORE_CATS.slice();
         rawCats.forEach((c) => {
           const norm = normalizeCatKey(String(c));
           if (mergedCats.indexOf(norm) === -1) mergedCats.push(norm);
         });
-
         const expenses = Array.isArray(parsed.expenses)
           ? parsed.expenses.map((e) => ({ ...e, category: normalizeCatKey(e.category) }))
           : [];
-
         const country = COUNTRY_CURRENCY[parsed.country] ? parsed.country : base.country;
-        return {
-          ...base,
-          ...parsed,
-          country,
-          currency: parsed.currency || COUNTRY_CURRENCY[country] || base.currency,
-          categories: mergedCats,
-          expenses
-        };
+        const bg = ["vault", "noir", "gold", "slate"].indexOf(parsed.bg) >= 0 ? parsed.bg : base.bg;
+        const filterCat = parsed.filterCat === "__ALL__" ? "__ALL__" : normalizeCatKey(parsed.filterCat || "__ALL__");
+        return { ...base, ...parsed, country, bg, filterCat, currency: parsed.currency || COUNTRY_CURRENCY[country] || base.currency, categories: mergedCats, expenses };
       } catch {
         return createDefaultState();
       }
     }
 
     let state = loadState();
+    let deferredInstallPrompt = null;
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
@@ -489,9 +634,7 @@
       const d = new Date(ts);
       if (period === "year") return d.getFullYear() === now.getFullYear();
       if (period === "month") return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
-      if (period === "day") {
-        return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
-      }
+      if (period === "day") return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
       const startOfWeek = new Date(now);
       const dayOfWeek = (now.getDay() + 6) % 7;
       startOfWeek.setHours(0, 0, 0, 0);
@@ -500,11 +643,7 @@
     }
 
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
     function render() {
@@ -512,9 +651,18 @@
       document.documentElement.lang = state.lang;
       document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
       document.body.dataset.day = state.dayMode ? "1" : "0";
+      document.body.dataset.bg = state.bg || "vault";
+
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+      if (!isStandalone) {
+        document.getElementById("installBanner").classList.add("show");
+      }
 
       document.getElementById("dayNightBtn").textContent = state.dayMode ? "☀️" : "🌙";
       document.getElementById("subtitleText").textContent = t.subtitle;
+      document.getElementById("installBannerText").textContent = t.installBanner;
+      document.getElementById("installBannerBtn").textContent = t.installBtn;
+      document.getElementById("essentialsTitle").textContent = t.essentialsTitle;
       document.getElementById("amountLabel").textContent = t.amount;
       document.getElementById("categoryLabel").textContent = t.category;
       document.getElementById("noteLabel").textContent = t.note;
@@ -526,13 +674,27 @@
       document.getElementById("countryHint").textContent = t.countryHint;
       document.getElementById("langLabel").textContent = t.lang;
       document.getElementById("currencyLabel").textContent = t.currency;
+      document.getElementById("wallpaperLabel").textContent = t.wallpaper;
+      document.getElementById("wallpaperHint").textContent = t.wallpaperHint;
       document.getElementById("newCatLabel").textContent = t.newCat;
       document.getElementById("newCatInput").placeholder = t.newCatPlaceholder;
       document.getElementById("multiCatHint").textContent = t.multiCatHint(state.categories.length);
+      document.getElementById("modalLogoutBtn").textContent = t.logout;
+
+      document.getElementById("lockTitle").textContent = t.lockTitle;
+      document.getElementById("lockSub").textContent = t.lockSub;
+      document.getElementById("lockStat").textContent = t.lockStat(state.expenses.length, state.currency);
+      document.getElementById("resumeBtn").textContent = t.resumeBtn;
+
+      document.getElementById("lockScreen").classList.toggle("show", Boolean(state.locked));
 
       document.getElementById("countrySelect").value = state.country;
       document.getElementById("langSelect").value = state.lang;
       document.getElementById("currencyInput").value = state.currency;
+
+      document.querySelectorAll("#wallpaperGrid .cat-pill").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.bg === (state.bg || "vault"));
+      });
 
       document.querySelectorAll(".period-btn").forEach((btn) => {
         const p = btn.dataset.period;
@@ -547,19 +709,19 @@
         .join("");
       catSelect.value = prevCat;
 
+      document.getElementById("essentialsGrid").innerHTML = CORE_CATS.map((c) => `
+        <button class="cat-tile ${state.filterCat === c || catSelect.value === c ? "active" : ""}" data-cat="${escapeHtml(c)}" type="button">${escapeHtml(formatCategory(c, state.lang))}</button>
+      `).join("");
+
       document.getElementById("categoriesScroll").innerHTML = [
         `<button class="cat-pill ${state.filterCat === "__ALL__" ? "active" : ""}" data-cat="__ALL__" type="button">${escapeHtml(t.allCat)}</button>`,
-        ...state.categories.map((c) =>
-          `<button class="cat-pill ${state.filterCat === c ? "active" : ""}" data-cat="${escapeHtml(c)}" type="button">${escapeHtml(formatCategory(c, state.lang))}</button>`
-        )
+        ...state.categories.map((c) => `<button class="cat-pill ${state.filterCat === c ? "active" : ""}" data-cat="${escapeHtml(c)}" type="button">${escapeHtml(formatCategory(c, state.lang))}</button>`)
       ].join("");
 
-      document.getElementById("catChips").innerHTML = state.categories
-        .map((c) => {
-          const isCore = CORE_CATS.indexOf(c) >= 0;
-          return `<span class="chip">${escapeHtml(formatCategory(c, state.lang))}${isCore ? "" : `<button class="chip-del" data-cat="${escapeHtml(c)}" type="button">×</button>`}</span>`;
-        })
-        .join("");
+      document.getElementById("catChips").innerHTML = state.categories.map((c) => {
+        const isCore = CORE_CATS.indexOf(c) >= 0;
+        return `<span class="chip">${escapeHtml(formatCategory(c, state.lang))}${isCore ? "" : `<button class="chip-del" data-cat="${escapeHtml(c)}" type="button">×</button>`}</span>`;
+      }).join("");
 
       const filtered = state.expenses.filter((e) => inPeriod(e.ts, state.period) && (state.filterCat === "__ALL__" || e.category === state.filterCat));
       const total = filtered.reduce((acc, e) => acc + Number(e.amount || 0), 0);
@@ -588,6 +750,43 @@
       }
     }
 
+    async function triggerInstall() {
+      const t = I18N[state.lang] || I18N.ar;
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        document.getElementById("installBanner").classList.remove("show");
+        return;
+      }
+      alert(t.iosGuide);
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById("installBanner").classList.add("show");
+    });
+
+    document.getElementById("installTopBtn").addEventListener("click", triggerInstall);
+    document.getElementById("installBannerBtn").addEventListener("click", triggerInstall);
+
+    function signOutAndSave() {
+      saveState();
+      state.locked = true;
+      saveState();
+      document.getElementById("settingsModal").classList.remove("open");
+      render();
+    }
+
+    document.getElementById("logoutBtn").addEventListener("click", signOutAndSave);
+    document.getElementById("modalLogoutBtn").addEventListener("click", signOutAndSave);
+    document.getElementById("resumeBtn").addEventListener("click", () => {
+      state.locked = false;
+      saveState();
+      render();
+    });
+
     document.getElementById("dayNightBtn").addEventListener("click", () => { state.dayMode = !state.dayMode; saveState(); render(); });
 
     const modal = document.getElementById("settingsModal");
@@ -602,18 +801,32 @@
     document.getElementById("langSelect").addEventListener("change", (e) => { state.lang = e.target.value; saveState(); render(); });
     document.getElementById("currencyInput").addEventListener("input", (e) => { state.currency = e.target.value.trim().toUpperCase() || "QAR"; saveState(); render(); });
 
+    document.getElementById("wallpaperGrid").addEventListener("click", (e) => {
+      const btn = e.target.closest(".cat-pill");
+      if (!btn) return;
+      state.bg = btn.dataset.bg;
+      saveState();
+      render();
+    });
+
+    document.getElementById("essentialsGrid").addEventListener("click", (e) => {
+      const tile = e.target.closest(".cat-tile");
+      if (!tile) return;
+      const cat = tile.dataset.cat;
+      document.getElementById("categorySelect").value = cat;
+      state.filterCat = state.filterCat === cat ? "__ALL__" : cat;
+      saveState();
+      render();
+    });
+
     document.getElementById("addCatBtn").addEventListener("click", () => {
       const input = document.getElementById("newCatInput");
       const raw = input.value.trim();
       if (!raw) return;
-      const parts = raw.split(",").map((s) => s.trim()).filter(Boolean);
       let changed = false;
-      parts.forEach((name) => {
+      raw.split(",").map((s) => s.trim()).filter(Boolean).forEach((name) => {
         const norm = normalizeCatKey(name);
-        if (state.categories.indexOf(norm) === -1) {
-          state.categories.push(norm);
-          changed = true;
-        }
+        if (state.categories.indexOf(norm) === -1) { state.categories.push(norm); changed = true; }
       });
       if (changed) { saveState(); render(); }
       input.value = "";
@@ -642,6 +855,7 @@
       const pill = e.target.closest(".cat-pill");
       if (!pill) return;
       state.filterCat = pill.dataset.cat;
+      if (pill.dataset.cat !== "__ALL__") document.getElementById("categorySelect").value = pill.dataset.cat;
       saveState();
       render();
     });
@@ -670,6 +884,12 @@
       saveState();
       render();
     });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
 
     render();
   </script>
