@@ -7,25 +7,25 @@
   <style>
     :root {
       --bg-overlay: rgba(7, 15, 34, 0.78);
-      --card-bg: rgba(11, 24, 54, 0.76);
+      --card-bg: rgba(11, 24, 54, 0.82);
       --card-border: rgba(212, 175, 55, 0.34);
       --gold: #d4af37;
       --gold-soft: rgba(212, 175, 55, 0.16);
       --text: #f4f6fb;
       --muted: #b5c1d8;
-      --input-bg: rgba(6, 13, 30, 0.72);
+      --input-bg: rgba(6, 13, 30, 0.76);
       --danger: #e06c75;
     }
 
     body[data-day="1"] {
       --bg-overlay: rgba(242, 245, 250, 0.72);
-      --card-bg: rgba(255, 255, 255, 0.84);
+      --card-bg: rgba(255, 255, 255, 0.88);
       --card-border: rgba(168, 132, 26, 0.35);
       --gold: #9e7610;
       --gold-soft: rgba(158, 118, 16, 0.14);
       --text: #0f1b33;
       --muted: #4b5b7a;
-      --input-bg: rgba(255, 255, 255, 0.92);
+      --input-bg: rgba(255, 255, 255, 0.95);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -49,7 +49,7 @@
       max-width: 540px;
       margin: 0 auto;
       min-height: 100dvh;
-      padding: 16px 14px 96px;
+      padding: 16px 14px 104px;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -74,7 +74,7 @@
       width: 42px; height: 42px; border-radius: 14px;
       border: 1px solid var(--card-border); background: var(--gold-soft);
       color: var(--gold); font-size: 19px; cursor: pointer;
-      display: grid; place-items: center;
+      display: grid; place-items: center; flex-shrink: 0;
     }
 
     .periods {
@@ -143,20 +143,30 @@
     .cat-pill.active { background: var(--gold); color: #0b1428; font-weight: 800; }
 
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(3, 8, 20, 0.72);
-      display: none; align-items: flex-end; justify-content: center; z-index: 50; padding: 12px;
+      position: fixed; inset: 0; background: rgba(3, 8, 20, 0.78);
+      display: none; align-items: flex-end; justify-content: center;
+      z-index: 50; padding: 12px 12px 84px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      width: 100%; max-width: 540px; max-height: 86dvh; overflow-y: auto;
+      width: 100%; max-width: 540px; max-height: 78dvh; overflow-y: auto;
       border-radius: 22px; padding: 18px; background: var(--card-bg);
       border: 1px solid var(--card-border); display: flex; flex-direction: column; gap: 14px;
     }
     .modal-head { display: flex; align-items: center; justify-content: space-between; }
     .modal-title { font-size: 17px; font-weight: 800; color: var(--gold); }
+    .hint { font-size: 11px; color: var(--muted); margin-top: 5px; line-height: 1.4; }
     .row-inline { display: flex; gap: 8px; }
     .chip-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .chip { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--card-border); background: var(--input-bg); font-size: 12px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 10px; border-radius: 999px;
+      border: 1px solid var(--card-border); background: var(--input-bg); font-size: 12px;
+    }
+    .chip-del {
+      border: 0; background: transparent; color: var(--danger);
+      font-weight: 800; cursor: pointer; padding: 0 2px; font-size: 13px;
+    }
     .empty { text-align: center; color: var(--muted); font-size: 13px; padding: 14px 6px; }
   </style>
 </head>
@@ -266,6 +276,7 @@
           <option value="SG">🇸🇬 سنغافورة / Singapore (SGD)</option>
           <option value="BR">🇧🇷 البرازيل / Brésil (BRL)</option>
         </select>
+        <div class="hint" id="countryHint"></div>
       </div>
 
       <div>
@@ -285,47 +296,105 @@
       <div>
         <label for="newCatInput" id="newCatLabel"></label>
         <div class="row-inline">
-          <input id="newCatInput" type="text" maxlength="24" />
+          <input id="newCatInput" type="text" maxlength="32" />
           <button class="btn-primary" id="addCatBtn" type="button" style="width:auto;padding:0 16px;">+</button>
         </div>
+        <div class="hint" id="multiCatHint"></div>
         <div class="chip-list" id="catChips"></div>
       </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "valt_state_v1";
+    const STORAGE_KEY = "valt_state_v2";
+
+    const CORE_CATS = ["food", "transport", "transfers", "bills", "doctor", "rent", "shopping"];
+
+    const CORE_LABELS = {
+      ar: {
+        food: "🍽️ الأكل",
+        transport: "🚕 مواصلات",
+        transfers: "🏦 تحويلات بنكية",
+        bills: "🧾 فواتير",
+        doctor: "🩺 طبيب",
+        rent: "🏠 إيجار",
+        shopping: "🛍️ تسوق"
+      },
+      fr: {
+        food: "🍽️ Alimentation",
+        transport: "🚕 Transport",
+        transfers: "🏦 Virements",
+        bills: "🧾 Factures",
+        doctor: "🩺 Médecin",
+        rent: "🏠 Loyer",
+        shopping: "🛍️ Shopping"
+      },
+      en: {
+        food: "🍽️ Food",
+        transport: "🚕 Transport",
+        transfers: "🏦 Bank transfers",
+        bills: "🧾 Bills",
+        doctor: "🩺 Doctor",
+        rent: "🏠 Rent",
+        shopping: "🛍️ Shopping"
+      }
+    };
+
+    const LEGACY_MAP = {
+      "طعام": "food",
+      "مواصلات": "transport",
+      "تحويلات بنكية": "transfers",
+      "فواتير": "bills",
+      "طبيب": "doctor",
+      "إيجار": "rent",
+      "ايجار": "rent",
+      "تسوق": "shopping",
+      "ترفيه": "shopping",
+      "أخرى": "shopping"
+    };
 
     const I18N = {
       ar: {
-        subtitle: "مصاريف سريعة • بدون تسجيل دخول",
+        subtitle: "الأساسيات اليومية • بدون تسجيل دخول",
         day: "اليوم", week: "الأسبوع", month: "الشهر", year: "السنة",
         summaryPrefix: "ملخص", count: (n) => `${n} عملية`,
         amount: "المبلغ", category: "الخانة", note: "ملاحظة (اختياري)",
-        notePlaceholder: "مثال: قهوة، توصيل...", add: "إضافة مصروف",
+        notePlaceholder: "مثال: قهوة، تحويل، كراء...", add: "إضافة مصروف",
         empty: "لا توجد مصاريف في هذه الفترة.", settings: "الإعدادات",
-        country: "البلد", lang: "اللغة", currency: "العملة",
-        newCat: "إنشاء خانة أخرى", newCatPlaceholder: "اسم الخانة الجديدة", allCat: "الكل"
+        country: "البلد", countryHint: "بمجرد اختيار البلد تتغير العملة تلقائياً.",
+        lang: "اللغة", currency: "العملة",
+        newCat: "الأساسيات اليومية + إضافة خانات كثيرة",
+        newCatPlaceholder: "مثال: 💊 صيدلية أو سفر...",
+        multiCatHint: (n) => `مسموح إضافة خانات كثيرة بلا حدود (المجموع الحالي: ${n}).`,
+        allCat: "الكل"
       },
       fr: {
-        subtitle: "Dépenses rapides • Sans connexion",
+        subtitle: "Essentiels quotidiens • Sans connexion",
         day: "Jour", week: "Semaine", month: "Mois", year: "Année",
         summaryPrefix: "Résumé", count: (n) => `${n} opération(s)`,
         amount: "Montant", category: "Catégorie", note: "Note (optionnel)",
-        notePlaceholder: "Ex. café, livraison...", add: "Ajouter",
+        notePlaceholder: "Ex. café, virement, loyer...", add: "Ajouter",
         empty: "Aucune dépense sur cette période.", settings: "Paramètres",
-        country: "Pays", lang: "Langue", currency: "Devise",
-        newCat: "Créer une autre catégorie", newCatPlaceholder: "Nom de la catégorie", allCat: "Tout"
+        country: "Pays", countryHint: "La devise change automatiquement dès le choix du pays.",
+        lang: "Langue", currency: "Devise",
+        newCat: "Essentiels + ajouter plusieurs catégories",
+        newCatPlaceholder: "Ex. 💊 Pharmacie ou voyage...",
+        multiCatHint: (n) => `Ajout illimité de catégories activé (Total actuel : ${n}).`,
+        allCat: "Tout"
       },
       en: {
-        subtitle: "Fast expenses • No login",
+        subtitle: "Daily essentials • No login",
         day: "Day", week: "Week", month: "Month", year: "Year",
         summaryPrefix: "Summary", count: (n) => `${n} item(s)`,
         amount: "Amount", category: "Category", note: "Note (optional)",
-        notePlaceholder: "e.g. coffee, delivery...", add: "Add expense",
+        notePlaceholder: "e.g. coffee, transfer, rent...", add: "Add expense",
         empty: "No expenses in this period.", settings: "Settings",
-        country: "Country", lang: "Language", currency: "Currency",
-        newCat: "Create another category", newCatPlaceholder: "New category name", allCat: "All"
+        country: "Country", countryHint: "Currency updates immediately when you pick a country.",
+        lang: "Language", currency: "Currency",
+        newCat: "Daily essentials + add many categories",
+        newCatPlaceholder: "e.g. 💊 Pharmacy or travel...",
+        multiCatHint: (n) => `Unlimited custom categories enabled (Current total: ${n}).`,
+        allCat: "All"
       }
     };
 
@@ -339,40 +408,62 @@
       KR: "KRW", IN: "INR", MY: "MYR", ID: "IDR", SG: "SGD", BR: "BRL"
     };
 
-    const DEFAULT_STATE = {
-      lang: "ar", country: "QA", currency: "QAR",
-      dayMode: false, period: "day", filterCat: "__ALL__",
-      categories: ["طعام", "مواصلات", "تسوق", "فواتير", "ترفيه", "أخرى"],
-      expenses: []
-    };
-
-    function cloneDefault() {
+    function createDefaultState() {
       return {
-        lang: DEFAULT_STATE.lang,
-        country: DEFAULT_STATE.country,
-        currency: DEFAULT_STATE.currency,
-        dayMode: DEFAULT_STATE.dayMode,
-        period: DEFAULT_STATE.period,
-        filterCat: DEFAULT_STATE.filterCat,
-        categories: DEFAULT_STATE.categories.slice(),
+        lang: "ar",
+        country: "QA",
+        currency: "QAR",
+        dayMode: false,
+        period: "day",
+        filterCat: "__ALL__",
+        categories: CORE_CATS.slice(),
         expenses: []
       };
     }
 
+    function normalizeCatKey(cat) {
+      if (CORE_CATS.indexOf(cat) >= 0) return cat;
+      if (LEGACY_MAP[cat]) return LEGACY_MAP[cat];
+      return cat;
+    }
+
+    function formatCategory(cat, lang) {
+      const key = normalizeCatKey(cat);
+      const dict = CORE_LABELS[lang] || CORE_LABELS.ar;
+      if (dict[key]) return dict[key];
+      const hasEmoji = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(cat);
+      return hasEmoji ? cat : `🏷️ ${cat}`;
+    }
+
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return cloneDefault();
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("valt_state_v1");
+        const base = createDefaultState();
+        if (!raw) return base;
         const parsed = JSON.parse(raw);
-        const base = cloneDefault();
+        const rawCats = Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : base.categories;
+        const mergedCats = [];
+        CORE_CATS.forEach((k) => mergedCats.push(k));
+        rawCats.forEach((c) => {
+          const norm = normalizeCatKey(String(c));
+          if (mergedCats.indexOf(norm) === -1) mergedCats.push(norm);
+        });
+
+        const expenses = Array.isArray(parsed.expenses)
+          ? parsed.expenses.map((e) => ({ ...e, category: normalizeCatKey(e.category) }))
+          : [];
+
+        const country = COUNTRY_CURRENCY[parsed.country] ? parsed.country : base.country;
         return {
           ...base,
           ...parsed,
-          categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : base.categories,
-          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+          country,
+          currency: parsed.currency || COUNTRY_CURRENCY[country] || base.currency,
+          categories: mergedCats,
+          expenses
         };
       } catch {
-        return cloneDefault();
+        return createDefaultState();
       }
     }
 
@@ -380,6 +471,17 @@
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function applyCountryCurrency(countryCode) {
+      state.country = countryCode;
+      const nextCurrency = COUNTRY_CURRENCY[countryCode];
+      if (nextCurrency) {
+        state.currency = nextCurrency;
+        document.getElementById("currencyInput").value = nextCurrency;
+      }
+      saveState();
+      render();
     }
 
     function inPeriod(ts, period) {
@@ -421,10 +523,12 @@
 
       document.getElementById("settingsTitle").textContent = t.settings;
       document.getElementById("countryLabel").textContent = t.country;
+      document.getElementById("countryHint").textContent = t.countryHint;
       document.getElementById("langLabel").textContent = t.lang;
       document.getElementById("currencyLabel").textContent = t.currency;
       document.getElementById("newCatLabel").textContent = t.newCat;
       document.getElementById("newCatInput").placeholder = t.newCatPlaceholder;
+      document.getElementById("multiCatHint").textContent = t.multiCatHint(state.categories.length);
 
       document.getElementById("countrySelect").value = state.country;
       document.getElementById("langSelect").value = state.lang;
@@ -438,17 +542,24 @@
 
       const catSelect = document.getElementById("categorySelect");
       const prevCat = state.categories.indexOf(catSelect.value) >= 0 ? catSelect.value : state.categories[0];
-      catSelect.innerHTML = state.categories.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      catSelect.innerHTML = state.categories
+        .map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(formatCategory(c, state.lang))}</option>`)
+        .join("");
       catSelect.value = prevCat;
 
       document.getElementById("categoriesScroll").innerHTML = [
         `<button class="cat-pill ${state.filterCat === "__ALL__" ? "active" : ""}" data-cat="__ALL__" type="button">${escapeHtml(t.allCat)}</button>`,
         ...state.categories.map((c) =>
-          `<button class="cat-pill ${state.filterCat === c ? "active" : ""}" data-cat="${escapeHtml(c)}" type="button">${escapeHtml(c)}</button>`
+          `<button class="cat-pill ${state.filterCat === c ? "active" : ""}" data-cat="${escapeHtml(c)}" type="button">${escapeHtml(formatCategory(c, state.lang))}</button>`
         )
       ].join("");
 
-      document.getElementById("catChips").innerHTML = state.categories.map((c) => `<span class="chip">${escapeHtml(c)}</span>`).join("");
+      document.getElementById("catChips").innerHTML = state.categories
+        .map((c) => {
+          const isCore = CORE_CATS.indexOf(c) >= 0;
+          return `<span class="chip">${escapeHtml(formatCategory(c, state.lang))}${isCore ? "" : `<button class="chip-del" data-cat="${escapeHtml(c)}" type="button">×</button>`}</span>`;
+        })
+        .join("");
 
       const filtered = state.expenses.filter((e) => inPeriod(e.ts, state.period) && (state.filterCat === "__ALL__" || e.category === state.filterCat));
       const total = filtered.reduce((acc, e) => acc + Number(e.amount || 0), 0);
@@ -465,7 +576,7 @@
         txList.innerHTML = filtered.slice().sort((a, b) => b.ts - a.ts).map((e) => `
           <div class="tx-item">
             <div>
-              <span class="tx-cat">${escapeHtml(e.category)}</span>
+              <span class="tx-cat">${escapeHtml(formatCategory(e.category, state.lang))}</span>
               <span class="tx-note">${escapeHtml(e.note || new Date(e.ts).toLocaleDateString())}</span>
             </div>
             <div class="tx-right">
@@ -484,26 +595,39 @@
     document.getElementById("closeSettingsBtn").addEventListener("click", () => modal.classList.remove("open"));
     modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.remove("open"); });
 
-    document.getElementById("countrySelect").addEventListener("change", (e) => {
-      state.country = e.target.value;
-      const nextCurrency = COUNTRY_CURRENCY[state.country];
-      if (nextCurrency) {
-        state.currency = nextCurrency;
-        document.getElementById("currencyInput").value = nextCurrency;
-      }
-      saveState();
-      render();
-    });
+    const countrySelect = document.getElementById("countrySelect");
+    countrySelect.addEventListener("change", (e) => applyCountryCurrency(e.target.value));
+    countrySelect.addEventListener("input", (e) => applyCountryCurrency(e.target.value));
 
     document.getElementById("langSelect").addEventListener("change", (e) => { state.lang = e.target.value; saveState(); render(); });
     document.getElementById("currencyInput").addEventListener("input", (e) => { state.currency = e.target.value.trim().toUpperCase() || "QAR"; saveState(); render(); });
 
     document.getElementById("addCatBtn").addEventListener("click", () => {
       const input = document.getElementById("newCatInput");
-      const name = input.value.trim();
-      if (!name) return;
-      if (state.categories.indexOf(name) === -1) { state.categories.push(name); saveState(); render(); }
+      const raw = input.value.trim();
+      if (!raw) return;
+      const parts = raw.split(",").map((s) => s.trim()).filter(Boolean);
+      let changed = false;
+      parts.forEach((name) => {
+        const norm = normalizeCatKey(name);
+        if (state.categories.indexOf(norm) === -1) {
+          state.categories.push(norm);
+          changed = true;
+        }
+      });
+      if (changed) { saveState(); render(); }
       input.value = "";
+    });
+
+    document.getElementById("catChips").addEventListener("click", (e) => {
+      const del = e.target.closest(".chip-del");
+      if (!del) return;
+      const target = del.dataset.cat;
+      if (CORE_CATS.indexOf(target) >= 0) return;
+      state.categories = state.categories.filter((c) => c !== target);
+      if (state.filterCat === target) state.filterCat = "__ALL__";
+      saveState();
+      render();
     });
 
     document.getElementById("periodsBar").addEventListener("click", (e) => {
