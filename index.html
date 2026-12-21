@@ -750,16 +750,19 @@
       }
     }
 
-    async function triggerInstall() {
+    function triggerInstall() {
       const t = I18N[state.lang] || I18N.ar;
       if (deferredInstallPrompt) {
         deferredInstallPrompt.prompt();
-        await deferredInstallPrompt.userChoice;
-        deferredInstallPrompt = null;
-        document.getElementById("installBanner").classList.remove("show");
+        deferredInstallPrompt.userChoice.then(() => {
+          deferredInstallPrompt = null;
+          document.getElementById("installBanner").classList.remove("show");
+        });
         return;
       }
-      alert(t.iosGuide);
+      const bannerText = document.getElementById("installBannerText");
+      bannerText.textContent = t.iosGuide;
+      document.getElementById("installBanner").classList.add("show");
     }
 
     window.addEventListener("beforeinstallprompt", (e) => {
