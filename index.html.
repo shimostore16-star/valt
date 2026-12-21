@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valt</title>
+  <style>
+    :root {
+      --bg-base: #071124;
+      --bg-tint: rgba(9, 24, 54, 0.72);
+      --gold: #d4af37;
+      --gold-soft: rgba(212, 175, 55, 0.42);
+      --save-bg: linear-gradient(145deg, #167c56, #0d5239);
+      --text: #f5f7fb;
+    }
+
+    /* أمثلة لتغيير لون الثيم والأزرار حسب الدولة أو يدوياً */
+    body[data-theme="qa"] {
+      --bg-tint: rgba(58, 14, 34, 0.65);
+      --gold: #e3c158;
+    }
+    body[data-theme="emerald"] {
+      --bg-tint: rgba(9, 46, 38, 0.68);
+      --gold: #d9b648;
+    }
+    body[data-theme="royal"] {
+      --bg-tint: rgba(15, 29, 78, 0.68);
+      --gold: #e0be52;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
+      background:
+        linear-gradient(180deg, var(--bg-tint), var(--bg-base) 88%),
+        url("./valt-bg.jpg") center / cover no-repeat fixed;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+    }
+
+    .valt-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background: rgba(8, 18, 38, 0.72);
+      border: 1px solid var(--gold-soft);
+      backdrop-filter: blur(10px);
+    }
+
+    .valt-brand {
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      font-size: 1.2rem;
+    }
+
+    .btn-glass {
+      background: rgba(10, 22, 48, 0.76);
+      color: var(--text);
+      border: 1px solid var(--gold-soft);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 16px rgba(0, 0, 0, 0.35);
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .btn-glass:active { transform: scale(0.97); }
+    .btn-glass.active {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px var(--gold-soft), 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .period-bar, .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .amount-box {
+      margin-top: 14px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .amount-box input {
+      flex: 1;
+      border-radius: 14px;
+      border: 1px solid var(--gold-soft);
+      background: rgba(6, 14, 30, 0.78);
+      color: var(--text);
+      padding: 12px 14px;
+      font-size: 1.1rem;
+      outline: none;
+    }
+
+    .btn-save {
+      border: 1px solid var(--gold);
+      border-radius: 14px;
+      padding: 0 18px;
+      color: #fff;
+      font-weight: 700;
+      background: var(--save-bg);
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .cats-grid {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .theme-row {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+  </style>
+</head>
+<body data-theme="default">
+  <div>
+    <header class="valt-header">
+      <span class="valt-brand">Valt</span>
+      <button class="btn-glass" id="themeBtn" type="button">⚙️ اللون</button>
+    </header>
+
+    <div class="period-bar">
+      <button class="btn-glass active" type="button">اليوم</button>
+      <button class="btn-glass" type="button">الأسبوع</button>
+      <button class="btn-glass" type="button">الشهر</button>
+    </div>
+
+    <div class="amount-box">
+      <input type="number" inputmode="decimal" placeholder="0.00" aria-label="المبلغ" />
+      <button class="btn-save" type="button">حفظ</button>
+    </div>
+
+    <div class="cats-grid">
+      <button class="btn-glass" type="button">طعام</button>
+      <button class="btn-glass" type="button">مواصلات</button>
+      <button class="btn-glass" type="button">تسوق</button>
+      <button class="btn-glass" type="button">فواتير</button>
+      <button class="btn-glass" type="button">صحة</button>
+      <button class="btn-glass" type="button">أخرى</button>
+    </div>
+
+    <div class="theme-row">
+      <button class="btn-glass" data-set-theme="default" type="button">Bleu Nuit</button>
+      <button class="btn-glass" data-set-theme="qa" type="button">عنّابي</button>
+      <button class="btn-glass" data-set-theme="emerald" type="button">زمردي</button>
+      <button class="btn-glass" data-set-theme="royal" type="button">ملكي</button>
+    </div>
+  </div>
+
+  <nav class="nav-tabs">
+    <button class="btn-glass active" type="button">الرئيسية</button>
+    <button class="btn-glass" type="button">السجل</button>
+    <button class="btn-glass" type="button">الملخص</button>
+  </nav>
+
+  <script>
+    const SAVED_THEME = localStorage.getItem("valt_theme") || "default";
+    document.body.dataset.theme = SAVED_THEME;
+
+    document.querySelectorAll("[data-set-theme]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const theme = btn.dataset.setTheme;
+        document.body.dataset.theme = theme;
+        localStorage.setItem("valt_theme", theme);
+      });
+    });
+  </script>
+</body>
+</html>
