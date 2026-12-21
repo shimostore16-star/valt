@@ -2,187 +2,808 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Valt</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Valt — Expense Tracker</title>
   <style>
     :root {
-      --bg-base: #071124;
-      --bg-tint: rgba(9, 24, 54, 0.72);
+      --bg-overlay: rgba(7, 15, 34, 0.78);
+      --card-bg: rgba(11, 24, 54, 0.76);
+      --card-border: rgba(212, 175, 55, 0.34);
       --gold: #d4af37;
-      --gold-soft: rgba(212, 175, 55, 0.42);
-      --save-bg: linear-gradient(145deg, #167c56, #0d5239);
-      --text: #f5f7fb;
+      --gold-soft: rgba(212, 175, 55, 0.16);
+      --text: #f4f6fb;
+      --muted: #b5c1d8;
+      --input-bg: rgba(6, 13, 30, 0.72);
+      --danger: #e06c75;
+      --ok: #68d391;
     }
 
-    /* أمثلة لتغيير لون الثيم والأزرار حسب الدولة أو يدوياً */
-    body[data-theme="qa"] {
-      --bg-tint: rgba(58, 14, 34, 0.65);
-      --gold: #e3c158;
-    }
-    body[data-theme="emerald"] {
-      --bg-tint: rgba(9, 46, 38, 0.68);
-      --gold: #d9b648;
-    }
-    body[data-theme="royal"] {
-      --bg-tint: rgba(15, 29, 78, 0.68);
-      --gold: #e0be52;
+    body[data-day="1"] {
+      --bg-overlay: rgba(242, 245, 250, 0.72);
+      --card-bg: rgba(255, 255, 255, 0.84);
+      --card-border: rgba(168, 132, 26, 0.35);
+      --gold: #9e7610;
+      --gold-soft: rgba(158, 118, 16, 0.14);
+      --text: #0f1b33;
+      --muted: #4b5b7a;
+      --input-bg: rgba(255, 255, 255, 0.92);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-    body {
+    html, body {
       margin: 0;
-      min-height: 100dvh;
+      padding: 0;
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif;
       color: var(--text);
-      font-family: system-ui, -apple-system, sans-serif;
-      background:
-        linear-gradient(180deg, var(--bg-tint), var(--bg-base) 88%),
-        url("./valt-bg.jpg") center / cover no-repeat fixed;
+      background-color: #070f22;
+      background-image:
+        linear-gradient(var(--bg-overlay), var(--bg-overlay)),
+        url("./DF8A74DD-62E1-4969-81AE-7F1D7E32887B.jpeg");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+    }
+
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: 16px 14px 96px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      padding: 16px;
+      gap: 14px;
     }
 
-    .valt-header {
+    .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 14px;
-      border-radius: 16px;
-      background: rgba(8, 18, 38, 0.72);
-      border: 1px solid var(--gold-soft);
-      backdrop-filter: blur(10px);
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
     }
 
-    .valt-brand {
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 20px;
       font-weight: 800;
       letter-spacing: 0.08em;
       color: var(--gold);
-      font-size: 1.2rem;
     }
 
-    .btn-glass {
-      background: rgba(10, 22, 48, 0.76);
-      color: var(--text);
-      border: 1px solid var(--gold-soft);
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      background: var(--gold-soft);
+      color: var(--gold);
+      font-size: 19px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .periods {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 6px;
+      border-radius: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+    }
+
+    .period-btn {
+      border: 0;
       border-radius: 12px;
-      padding: 10px 12px;
-      font-weight: 600;
-      cursor: pointer;
-      backdrop-filter: blur(8px);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 16px rgba(0, 0, 0, 0.35);
-      transition: transform 0.12s ease, border-color 0.15s ease;
-    }
-
-    .btn-glass:active { transform: scale(0.97); }
-    .btn-glass.active {
-      border-color: var(--gold);
-      box-shadow: 0 0 0 1px var(--gold-soft), 0 8px 20px rgba(0, 0, 0, 0.45);
-    }
-
-    .period-bar, .nav-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 12px;
-    }
-
-    .amount-box {
-      margin-top: 14px;
-      display: flex;
-      gap: 8px;
-    }
-
-    .amount-box input {
-      flex: 1;
-      border-radius: 14px;
-      border: 1px solid var(--gold-soft);
-      background: rgba(6, 14, 30, 0.78);
-      color: var(--text);
-      padding: 12px 14px;
-      font-size: 1.1rem;
-      outline: none;
-    }
-
-    .btn-save {
-      border: 1px solid var(--gold);
-      border-radius: 14px;
-      padding: 0 18px;
-      color: #fff;
+      padding: 9px 6px;
+      background: transparent;
+      color: var(--muted);
       font-weight: 700;
-      background: var(--save-bg);
+      font-size: 13px;
       cursor: pointer;
-      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35);
     }
 
-    .cats-grid {
-      margin-top: 14px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+    .period-btn.active {
+      background: var(--gold);
+      color: #0b1428;
+      box-shadow: 0 4px 14px rgba(212, 175, 55, 0.32);
     }
 
-    .theme-row {
-      margin-top: 10px;
+    .card {
+      padding: 16px;
+      border-radius: 20px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .summary-label {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .summary-total {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--gold);
+      line-height: 1.15;
+    }
+
+    .summary-meta {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--muted);
       display: flex;
+      justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
     }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .full {
+      grid-column: 1 / -1;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      border-radius: 14px;
+      border: 0;
+      background: linear-gradient(135deg, #e2c058, var(--gold));
+      color: #0b1428;
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: var(--input-bg);
+      border: 1px solid rgba(212, 175, 55, 0.16);
+    }
+
+    .tx-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .tx-cat {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .tx-note {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .tx-amount {
+      font-weight: 800;
+      color: var(--gold);
+      font-size: 14px;
+    }
+
+    .del-btn {
+      border: 0;
+      background: transparent;
+      color: var(--danger);
+      font-size: 16px;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .categories-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card-bg);
+      border-top: 1px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+
+    .categories-scroll {
+      max-width: 540px;
+      margin: 0 auto;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .categories-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-pill {
+      flex-shrink: 0;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cat-pill.active {
+      background: var(--gold);
+      color: #0b1428;
+      border-color: var(--gold);
+      font-weight: 800;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 8, 20, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      max-height: 86dvh;
+      overflow-y: auto;
+      border-radius: 22px;
+      padding: 18px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .row-inline {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border);
+      background: var(--input-bg);
+      font-size: 12px;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding: 14px 6px;
+    }
   </style>
 </head>
-<body data-theme="default">
-  <div>
-    <header class="valt-header">
-      <span class="valt-brand">Valt</span>
-      <button class="btn-glass" id="themeBtn" type="button">⚙️ اللون</button>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-title">VALT</span>
+        <span class="brand-sub" id="subtitleText"></span>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="dayNightBtn" type="button" title="Day/Night">🌙</button>
+        <button class="icon-btn" id="gearBtn" type="button" title="Settings">⚙️</button>
+      </div>
     </header>
 
-    <div class="period-bar">
-      <button class="btn-glass active" type="button">اليوم</button>
-      <button class="btn-glass" type="button">الأسبوع</button>
-      <button class="btn-glass" type="button">الشهر</button>
-    </div>
+    <nav class="periods" id="periodsBar">
+      <button class="period-btn active" data-period="day" type="button"></button>
+      <button class="period-btn" data-period="week" type="button"></button>
+      <button class="period-btn" data-period="month" type="button"></button>
+      <button class="period-btn" data-period="year" type="button"></button>
+    </nav>
 
-    <div class="amount-box">
-      <input type="number" inputmode="decimal" placeholder="0.00" aria-label="المبلغ" />
-      <button class="btn-save" type="button">حفظ</button>
-    </div>
+    <section class="card">
+      <div class="summary-label" id="summaryLabel"></div>
+      <div class="summary-total" id="summaryTotal">0.00 QAR</div>
+      <div class="summary-meta">
+        <span id="summaryCount"></span>
+        <span id="summaryLocation"></span>
+      </div>
+    </section>
 
-    <div class="cats-grid">
-      <button class="btn-glass" type="button">طعام</button>
-      <button class="btn-glass" type="button">مواصلات</button>
-      <button class="btn-glass" type="button">تسوق</button>
-      <button class="btn-glass" type="button">فواتير</button>
-      <button class="btn-glass" type="button">صحة</button>
-      <button class="btn-glass" type="button">أخرى</button>
-    </div>
+    <section class="card">
+      <form class="form-grid" id="expenseForm">
+        <div>
+          <label for="amountInput" id="amountLabel"></label>
+          <input id="amountInput" type="number" step="0.01" min="0.01" required placeholder="0.00" />
+        </div>
+        <div>
+          <label for="categorySelect" id="categoryLabel"></label>
+          <select id="categorySelect"></select>
+        </div>
+        <div class="full">
+          <label for="noteInput" id="noteLabel"></label>
+          <input id="noteInput" type="text" maxlength="80" />
+        </div>
+        <div class="full">
+          <button class="btn-primary" id="addBtn" type="submit"></button>
+        </div>
+      </form>
+    </section>
 
-    <div class="theme-row">
-      <button class="btn-glass" data-set-theme="default" type="button">Bleu Nuit</button>
-      <button class="btn-glass" data-set-theme="qa" type="button">عنّابي</button>
-      <button class="btn-glass" data-set-theme="emerald" type="button">زمردي</button>
-      <button class="btn-glass" data-set-theme="royal" type="button">ملكي</button>
+    <section class="card">
+      <div class="list" id="txList"></div>
+    </section>
+  </div>
+
+  <div class="categories-bar">
+    <div class="categories-scroll" id="categoriesScroll"></div>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <span class="modal-title" id="settingsTitle"></span>
+        <button class="icon-btn" id="closeSettingsBtn" type="button">✕</button>
+      </div>
+
+      <div>
+        <label for="countrySelect" id="countryLabel"></label>
+        <select id="countrySelect">
+          <option value="QA">🇶🇦 قطر / Qatar (QAR)</option>
+          <option value="DZ">🇩🇿 الجزائر / Algérie (DZD)</option>
+          <option value="SA">🇸🇦 السعودية / Saudi Arabia (SAR)</option>
+          <option value="FR">🇫🇷 فرنسا / France (EUR)</option>
+          <option value="GB">🇬🇧 المملكة المتحدة / UK (GBP)</option>
+          <option value="US">🇺🇸 الولايات المتحدة / USA (USD)</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="langSelect" id="langLabel"></label>
+        <select id="langSelect">
+          <option value="ar">العربية</option>
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="currencyInput" id="currencyLabel"></label>
+        <input id="currencyInput" type="text" maxlength="8" placeholder="QAR" />
+      </div>
+
+      <div>
+        <label for="newCatInput" id="newCatLabel"></label>
+        <div class="row-inline">
+          <input id="newCatInput" type="text" maxlength="24" />
+          <button class="btn-primary" id="addCatBtn" type="button" style="width:auto;padding:0 16px;">+</button>
+        </div>
+        <div class="chip-list" id="catChips" style="margin-top:8px;"></div>
+      </div>
     </div>
   </div>
 
-  <nav class="nav-tabs">
-    <button class="btn-glass active" type="button">الرئيسية</button>
-    <button class="btn-glass" type="button">السجل</button>
-    <button class="btn-glass" type="button">الملخص</button>
-  </nav>
-
   <script>
-    const SAVED_THEME = localStorage.getItem("valt_theme") || "default";
-    document.body.dataset.theme = SAVED_THEME;
+    const STORAGE_KEY = "valt_state_v1";
 
-    document.querySelectorAll("[data-set-theme]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const theme = btn.dataset.setTheme;
-        document.body.dataset.theme = theme;
-        localStorage.setItem("valt_theme", theme);
+    const I18N = {
+      ar: {
+        subtitle: "مصاريف سريعة • بدون تسجيل دخول",
+        day: "اليوم",
+        week: "الأسبوع",
+        month: "الشهر",
+        year: "السنة",
+        summaryPrefix: "ملخص",
+        count: (n) => `${n} عملية`,
+        amount: "المبلغ",
+        category: "الخانة",
+        note: "ملاحظة (اختياري)",
+        notePlaceholder: "مثال: قهوة، توصيل...",
+        add: "إضافة مصروف",
+        empty: "لا توجد مصاريف في هذه الفترة.",
+        settings: "الإعدادات",
+        country: "البلد",
+        lang: "اللغة",
+        currency: "العملة",
+        newCat: "إنشاء خانة أخرى",
+        newCatPlaceholder: "اسم الخانة الجديدة",
+        allCat: "الكل"
+      },
+      fr: {
+        subtitle: "Dépenses rapides • Sans connexion",
+        day: "Jour",
+        week: "Semaine",
+        month: "Mois",
+        year: "Année",
+        summaryPrefix: "Résumé",
+        count: (n) => `${n} opération(s)`,
+        amount: "Montant",
+        category: "Catégorie",
+        note: "Note (optionnel)",
+        notePlaceholder: "Ex. café, livraison...",
+        add: "Ajouter",
+        empty: "Aucune dépense sur cette période.",
+        settings: "Paramètres",
+        country: "Pays",
+        lang: "Langue",
+        currency: "Devise",
+        newCat: "Créer une autre catégorie",
+        newCatPlaceholder: "Nom de la catégorie",
+        allCat: "Tout"
+      },
+      en: {
+        subtitle: "Fast expenses • No login",
+        day: "Day",
+        week: "Week",
+        month: "Month",
+        year: "Year",
+        summaryPrefix: "Summary",
+        count: (n) => `${n} item(s)`,
+        amount: "Amount",
+        category: "Category",
+        note: "Note (optional)",
+        notePlaceholder: "e.g. coffee, delivery...",
+        add: "Add expense",
+        empty: "No expenses in this period.",
+        settings: "Settings",
+        country: "Country",
+        lang: "Language",
+        currency: "Currency",
+        newCat: "Create another category",
+        newCatPlaceholder: "New category name",
+        allCat: "All"
+      }
+    };
+
+    const COUNTRY_CURRENCY = {
+      QA: "QAR",
+      DZ: "DZD",
+      SA: "SAR",
+      FR: "EUR",
+      GB: "GBP",
+      US: "USD"
+    };
+
+    const DEFAULT_STATE = {
+      lang: "ar",
+      country: "QA",
+      currency: "QAR",
+      dayMode: false,
+      period: "day",
+      filterCat: "__ALL__",
+      categories: ["طعام", "مواصلات", "تسوق", "فواتير", "ترفيه", "أخرى"],
+      expenses: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          categories: Array.isArray(parsed.categories) && parsed.categories.length
+            ? parsed.categories
+            : structuredClone(DEFAULT_STATE.categories),
+          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+        };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function inPeriod(ts, period) {
+      const now = new Date();
+      const d = new Date(ts);
+      if (period === "year") return d.getFullYear() === now.getFullYear();
+      if (period === "month") return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+      if (period === "day") {
+        return d.getFullYear() === now.getFullYear()
+          && d.getMonth() === now.getMonth()
+          && d.getDate() === now.getDate();
+      }
+      const startOfWeek = new Date(now);
+      const dayOfWeek = (now.getDay() + 6) % 7;
+      startOfWeek.setHours(0, 0, 0, 0);
+      startOfWeek.setDate(now.getDate() - dayOfWeek);
+      return ts >= startOfWeek.getTime();
+    }
+
+    function render() {
+      const t = I18N[state.lang] || I18N.ar;
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+      document.body.dataset.day = state.dayMode ? "1" : "0";
+
+      document.getElementById("dayNightBtn").textContent = state.dayMode ? "☀️" : "🌙";
+      document.getElementById("subtitleText").textContent = t.subtitle;
+      document.getElementById("amountLabel").textContent = t.amount;
+      document.getElementById("categoryLabel").textContent = t.category;
+      document.getElementById("noteLabel").textContent = t.note;
+      document.getElementById("noteInput").placeholder = t.notePlaceholder;
+      document.getElementById("addBtn").textContent = t.add;
+
+      document.getElementById("settingsTitle").textContent = t.settings;
+      document.getElementById("countryLabel").textContent = t.country;
+      document.getElementById("langLabel").textContent = t.lang;
+      document.getElementById("currencyLabel").textContent = t.currency;
+      document.getElementById("newCatLabel").textContent = t.newCat;
+      document.getElementById("newCatInput").placeholder = t.newCatPlaceholder;
+
+      document.getElementById("countrySelect").value = state.country;
+      document.getElementById("langSelect").value = state.lang;
+      document.getElementById("currencyInput").value = state.currency;
+
+      document.querySelectorAll(".period-btn").forEach((btn) => {
+        const p = btn.dataset.period;
+        btn.textContent = t[p];
+        btn.classList.toggle("active", p === state.period);
       });
+
+      const catSelect = document.getElementById("categorySelect");
+      const prevCat = state.categories.includes(catSelect.value) ? catSelect.value : state.categories[0];
+      catSelect.innerHTML = state.categories
+        .map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
+        .join("");
+      catSelect.value = prevCat;
+
+      const scroll = document.getElementById("categoriesScroll");
+      scroll.innerHTML = [
+        `<button class="cat-pill ${state.filterCat === "__ALL__" ? "active" : ""}" data-cat="__ALL__" type="button">${escapeHtml(t.allCat)}</button>`,
+        ...state.categories.map((c) =>
+          `<button class="cat-pill ${state.filterCat === c ? "active" : ""}" data-cat="${escapeHtml(c)}" type="button">${escapeHtml(c)}</button>`
+        )
+      ].join("");
+
+      document.getElementById("catChips").innerHTML = state.categories
+        .map((c) => `<span class="chip">${escapeHtml(c)}</span>`)
+        .join("");
+
+      const filtered = state.expenses.filter((e) => {
+        const okPeriod = inPeriod(e.ts, state.period);
+        const okCat = state.filterCat === "__ALL__" || e.category === state.filterCat;
+        return okPeriod && okCat;
+      });
+
+      const total = filtered.reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      document.getElementById("summaryLabel").textContent = `${t.summaryPrefix} • ${t[state.period]}`;
+      document.getElementById("summaryTotal").textContent = `${total.toFixed(2)} ${state.currency}`;
+      document.getElementById("summaryCount").textContent = t.count(filtered.length);
+      document.getElementById("summaryLocation").textContent = `${state.country} • ${state.lang.toUpperCase()}`;
+
+      const txList = document.getElementById("txList");
+      if (!filtered.length) {
+        txList.innerHTML = `<div class="empty">${escapeHtml(t.empty)}</div>`;
+      } else {
+        txList.innerHTML = filtered
+          .slice()
+          .sort((a, b) => b.ts - a.ts)
+          .map((e) => `
+            <div class="tx-item">
+              <div class="tx-main">
+                <span class="tx-cat">${escapeHtml(e.category)}</span>
+                <span class="tx-note">${escapeHtml(e.note || new Date(e.ts).toLocaleDateString())}</span>
+              </div>
+              <div class="tx-right">
+                <span class="tx-amount">${Number(e.amount).toFixed(2)} ${escapeHtml(state.currency)}</span>
+                <button class="del-btn" data-id="${e.id}" type="button" aria-label="Delete">✕</button>
+              </div>
+            </div>
+          `)
+          .join("");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    document.getElementById("dayNightBtn").addEventListener("click", () => {
+      state.dayMode = !state.dayMode;
+      saveState();
+      render();
     });
+
+    const modal = document.getElementById("settingsModal");
+    document.getElementById("gearBtn").addEventListener("click", () => modal.classList.add("open"));
+    document.getElementById("closeSettingsBtn").addEventListener("click", () => modal.classList.remove("open"));
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("open");
+    });
+
+    document.getElementById("countrySelect").addEventListener("change", (e) => {
+      state.country = e.target.value;
+      if (COUNTRY_CURRENCY[state.country]) {
+        state.currency = COUNTRY_CURRENCY[state.country];
+      }
+      saveState();
+      render();
+    });
+
+    document.getElementById("langSelect").addEventListener("change", (e) => {
+      state.lang = e.target.value;
+      saveState();
+      render();
+    });
+
+    document.getElementById("currencyInput").addEventListener("input", (e) => {
+      state.currency = e.target.value.trim().toUpperCase() || "QAR";
+      saveState();
+      render();
+    });
+
+    document.getElementById("addCatBtn").addEventListener("click", () => {
+      const input = document.getElementById("newCatInput");
+      const name = input.value.trim();
+      if (!name) return;
+      if (!state.categories.includes(name)) {
+        state.categories.push(name);
+        saveState();
+        render();
+      }
+      input.value = "";
+    });
+
+    document.getElementById("periodsBar").addEventListener("click", (e) => {
+      const btn = e.target.closest(".period-btn");
+      if (!btn) return;
+      state.period = btn.dataset.period;
+      saveState();
+      render();
+    });
+
+    document.getElementById("categoriesScroll").addEventListener("click", (e) => {
+      const pill = e.target.closest(".cat-pill");
+      if (!pill) return;
+      state.filterCat = pill.dataset.cat;
+      saveState();
+      render();
+    });
+
+    document.getElementById("expenseForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById("amountInput").value);
+      if (!Number.isFinite(amount) || amount <= 0) return;
+      const category = document.getElementById("categorySelect").value;
+      const note = document.getElementById("noteInput").value.trim();
+
+      state.expenses.push({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+        amount,
+        category,
+        note,
+        ts: Date.now()
+      });
+      saveState();
+      document.getElementById("amountInput").value = "";
+      document.getElementById("noteInput").value = "";
+      render();
+    });
+
+    document.getElementById("txList").addEventListener("click", (e) => {
+      const btn = e.target.closest(".del-btn");
+      if (!btn) return;
+      state.expenses = state.expenses.filter((item) => item.id !== btn.dataset.id);
+      saveState();
+      render();
+    });
+
+    render();
   </script>
 </body>
 </html>
